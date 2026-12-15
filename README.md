@@ -11,7 +11,7 @@ This replicates the behavior proposed in [LineageOS Gerrit patch #489879](https:
 * **Tested on:** Launcher3 on LineageOS 23.2 & 24.0
 
 ## Installation & Usage
-1. Download the latest `QuickLaunch-vX.X.apk` from the [Releases page](https://github.com/hddq/launcher3-quicklaunch/releases).
+1. Download the latest `app-release.apk` from the [Releases page](https://github.com/hddq/launcher3-quicklaunch/releases).
 2. Install the APK on your device.
 3. Open your LSPosed manager (or Vector manager) and go to the **Modules** tab.
 4. Enable **Launcher3 QuickLaunch**.

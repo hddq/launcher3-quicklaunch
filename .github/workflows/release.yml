@@ -44,18 +44,18 @@ jobs:
           keyStorePassword: ${{ secrets.KEY_STORE_PASSWORD }}
           keyPassword: ${{ secrets.KEY_PASSWORD }}
 
-      - name: Rename APK
-        run: mv ${{steps.sign_app.outputs.signedFile}} QuickLaunch-${{ github.ref_name }}.apk
+      - name: Rename Signed APK
+        run: mv "${{ steps.sign_app.outputs.signedFile }}" app-release.apk
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
         with:
           name: QuickLaunch-Release
-          path: QuickLaunch-${{ github.ref_name }}.apk
+          path: app-release.apk
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v3
         with:
-          files: QuickLaunch-${{ github.ref_name }}.apk
+          files: app-release.apk
           generate_release_notes: true
