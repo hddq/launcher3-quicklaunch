@@ -1,0 +1,50 @@
+name: Sync Xposed Module Repo
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - "README.md"
+      - "fastlane/metadata/android/en-US/short_description.txt"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional existing release tag from this repo to mirror (e.g. v1.2)"
+        required: false
+        type: string
+
+concurrency:
+  group: xposed-repo-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Sync metadata and optional release to Xposed Module Repo
+        env:
+          GH_TOKEN: ${{ secrets.XPOSED_REPO_TOKEN }}
+          SOURCE_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GH_TOKEN:-}" ]; then
+            if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+              echo "::error::XPOSED_REPO_TOKEN secret is not set."
+              exit 1
+            fi
+            echo "::warning::XPOSED_REPO_TOKEN secret is not set; skipping Xposed Module Repo sync."
+            exit 0
+          fi
+
+          if [ -n "${RELEASE_TAG:-}" ]; then
+            ./scripts/sync_xposed_repo.sh --release-tag "$RELEASE_TAG"
+          else
+            ./scripts/sync_xposed_repo.sh --metadata-only
+          fi
