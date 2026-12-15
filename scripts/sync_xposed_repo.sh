@@ -146,28 +146,39 @@ sync_metadata() {
     fi
 
     git clone "$remote_url" "$repo_dir"
-    cd "$repo_dir"
 
-    if git show-ref --verify --quiet "refs/remotes/origin/${XPOSED_BRANCH}"; then
-        git checkout -B "$XPOSED_BRANCH" "origin/${XPOSED_BRANCH}"
+    if git -C "$repo_dir" show-ref --verify --quiet "refs/remotes/origin/${XPOSED_BRANCH}"; then
+        git -C "$repo_dir" checkout -B "$XPOSED_BRANCH" "origin/${XPOSED_BRANCH}"
     else
-        git checkout --orphan "$XPOSED_BRANCH"
-        git rm -rf . >/dev/null 2>&1 || true
+        git -C "$repo_dir" checkout --orphan "$XPOSED_BRANCH"
+        git -C "$repo_dir" rm -rf . >/dev/null 2>&1 || true
     fi
 
     cp "$meta_dir/SUMMARY" "$repo_dir/SUMMARY"
     cp "$meta_dir/README.md" "$repo_dir/README.md"
 
-    git add SUMMARY README.md
-    if git diff --cached --quiet; then
+    git -C "$repo_dir" add SUMMARY README.md
+    if git -C "$repo_dir" diff --cached --quiet; then
         echo "Metadata in $XPOSED_REPO is already up to date."
         return
     fi
 
-    git config user.name "${GIT_AUTHOR_NAME:-github-actions[bot]}"
-    git config user.email "${GIT_AUTHOR_EMAIL:-41898282+github-actions[bot]@users.noreply.github.com}"
-    git commit -m "docs: sync README.md and SUMMARY from ${SOURCE_REPO}"
-    git push origin "$XPOSED_BRANCH"
+    git -C "$repo_dir" config user.name "${GIT_AUTHOR_NAME:-github-actions[bot]}"
+    git -C "$repo_dir" config user.email "${GIT_AUTHOR_EMAIL:-41898282+github-actions[bot]@users.noreply.github.com}"
+    git -C "$repo_dir" commit -m "docs: sync README.md and SUMMARY from ${SOURCE_REPO}"
+    if ! git -C "$repo_dir" push origin "$XPOSED_BRANCH"; then
+        git -C "$repo_dir" fetch origin "$XPOSED_BRANCH"
+        git -C "$repo_dir" reset --hard "origin/${XPOSED_BRANCH}"
+        cp "$meta_dir/SUMMARY" "$repo_dir/SUMMARY"
+        cp "$meta_dir/README.md" "$repo_dir/README.md"
+        git -C "$repo_dir" add SUMMARY README.md
+        if git -C "$repo_dir" diff --cached --quiet; then
+            echo "Metadata in $XPOSED_REPO is already up to date."
+            return
+        fi
+        git -C "$repo_dir" commit -m "docs: sync README.md and SUMMARY from ${SOURCE_REPO}"
+        git -C "$repo_dir" push origin "$XPOSED_BRANCH"
+    fi
     echo "Synced README.md and SUMMARY to $XPOSED_REPO ($XPOSED_BRANCH)."
 }
 
