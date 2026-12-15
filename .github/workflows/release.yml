@@ -26,8 +26,6 @@ jobs:
 
       - name: Fix gradle.properties for standard CI
         run: |
-          # Remove Nix-specific AAPT2 override
-          sed -i '/android.aapt2FromMavenOverride/d' gradle.properties
           # Allow standard Gradle to download Android SDK if needed
           sed -i 's/android.builder.sdkDownload=false/android.builder.sdkDownload=true/g' gradle.properties
 

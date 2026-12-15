@@ -17,8 +17,8 @@
       };
 
       androidComposition = pkgs.androidenv.composeAndroidPackages {
-        platformVersions = [ "35" "36" ];
-        buildToolsVersions = [ "36.0.0" ];
+        platformVersions = [ "37" ];
+        buildToolsVersions = [ "37.0.0" ];
         includeEmulator = false;
         includeSystemImages = false;
         includeSources = false;
@@ -37,6 +37,7 @@
         ANDROID_HOME = "${androidSdk}/libexec/android-sdk";
         ANDROID_SDK_ROOT = "${androidSdk}/libexec/android-sdk";
         JAVA_HOME = "${pkgs.jdk21}";
+        GRADLE_OPTS = "-Dorg.gradle.project.android.aapt2FromMavenOverride=${androidSdk}/libexec/android-sdk/build-tools/37.0.0/aapt2";
 
         shellHook = ''
           echo "🚀 Launcher3 QuickLaunch dev environment"
@@ -45,10 +46,6 @@
           
           # Auto-configure local.properties for Android Gradle Plugin
           echo "sdk.dir=$ANDROID_HOME" > local.properties
-          
-          # Fix dynamically linked aapt2 error by pointing to Nix store's aapt2 in gradle.properties
-          sed -i '/^android.aapt2FromMavenOverride=/d' gradle.properties || true
-          echo "android.aapt2FromMavenOverride=$ANDROID_HOME/build-tools/36.0.0/aapt2" >> gradle.properties
         '';
       };
     };

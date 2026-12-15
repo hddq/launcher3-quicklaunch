@@ -4,13 +4,13 @@ plugins {
 
 android {
     namespace 'org.hddq.launcher3.quicklaunch'
-    compileSdk 36
-    buildToolsVersion "36.0.0"
+    compileSdk 37
+    buildToolsVersion "37.0.0"
 
     defaultConfig {
         applicationId "org.hddq.launcher3.quicklaunch"
         minSdk 29
-        targetSdk 36
+        targetSdk 37
         versionCode 2
         versionName "1.1"
     }
