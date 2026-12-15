@@ -1,0 +1,1 @@
+- Allow Gradle SDK auto-download for F-Droid and CI builds
