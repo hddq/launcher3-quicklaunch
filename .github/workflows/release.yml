@@ -24,33 +24,45 @@ jobs:
           distribution: 'temurin'
           cache: gradle
 
-      - name: Build Release APK
-        run: ./gradlew assembleRelease
+      - name: Decode Signing Keystore
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$SIGNING_KEY"
+          test -n "$KEY_STORE_PASSWORD"
+          test -n "$KEY_ALIAS"
+          test -n "$KEY_PASSWORD"
+          KEYSTORE_PATH="$RUNNER_TEMP/android-release-signing.jks"
+          printf '%s' "$SIGNING_KEY" | tr -d '\r\n' | base64 --decode > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+          echo "ANDROID_SIGNING_KEYSTORE_FILE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
 
-      - name: Sign APK
-        uses: ilharp/sign-android-release@v2
-        id: sign_app
-        with:
-          releaseDir: app/build/outputs/apk/release
-          signingKey: ${{ secrets.SIGNING_KEY }}
-          keyAlias: ${{ secrets.KEY_ALIAS }}
-          keyStorePassword: ${{ secrets.KEY_STORE_PASSWORD }}
-          keyPassword: ${{ secrets.KEY_PASSWORD }}
-
-      - name: Rename Signed APK
-        run: mv "${{ steps.sign_app.outputs.signedFile }}" app-release.apk
+      - name: Build Signed Release APK
+        env:
+          ANDROID_SIGNING_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          ANDROID_SIGNING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon assembleRelease
+          test -f app/build/outputs/apk/release/app-release.apk
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
         with:
           name: QuickLaunch-Release
-          path: app-release.apk
+          path: app/build/outputs/apk/release/app-release.apk
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v3
         with:
-          files: app-release.apk
+          files: app/build/outputs/apk/release/app-release.apk
           generate_release_notes: true
 
       - name: Mirror release to Xposed Module Repo
@@ -70,4 +82,11 @@ jobs:
           ./scripts/sync_xposed_repo.sh \
             --version-code "$VERSION_CODE" \
             --version-name "$VERSION_NAME" \
-            --apk app-release.apk
+            --apk app/build/outputs/apk/release/app-release.apk
+
+      - name: Remove Signing Keystore
+        if: always()
+        run: |
+          if [ -n "${ANDROID_SIGNING_KEYSTORE_FILE:-}" ] && [ -f "$ANDROID_SIGNING_KEYSTORE_FILE" ]; then
+            shred -u "$ANDROID_SIGNING_KEYSTORE_FILE" || rm -f "$ANDROID_SIGNING_KEYSTORE_FILE"
+          fi
