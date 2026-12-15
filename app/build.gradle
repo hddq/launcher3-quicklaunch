@@ -2,6 +2,26 @@ plugins {
     id 'com.android.application'
 }
 
+def signingKeystorePath = providers.environmentVariable("ANDROID_SIGNING_KEYSTORE_FILE")
+        .orElse(providers.gradleProperty("ANDROID_SIGNING_KEYSTORE_FILE"))
+        .orNull
+def signingStorePassword = providers.environmentVariable("ANDROID_SIGNING_STORE_PASSWORD")
+        .orElse(providers.gradleProperty("ANDROID_SIGNING_STORE_PASSWORD"))
+        .orNull
+def signingKeyAlias = providers.environmentVariable("ANDROID_SIGNING_KEY_ALIAS")
+        .orElse(providers.gradleProperty("ANDROID_SIGNING_KEY_ALIAS"))
+        .orNull
+def signingKeyPassword = providers.environmentVariable("ANDROID_SIGNING_KEY_PASSWORD")
+        .orElse(providers.gradleProperty("ANDROID_SIGNING_KEY_PASSWORD"))
+        .orNull
+
+def hasReleaseSigning = [
+        signingKeystorePath,
+        signingStorePassword,
+        signingKeyAlias,
+        signingKeyPassword,
+].every { it != null && !it.trim().isEmpty() }
+
 android {
     namespace 'org.hddq.launcher3.quicklaunch'
     compileSdk 37
@@ -11,14 +31,28 @@ android {
         applicationId "org.hddq.launcher3.quicklaunch"
         minSdk 29
         targetSdk 37
-        versionCode 5
-        versionName "1.4"
+        versionCode 6
+        versionName "1.5"
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile file(signingKeystorePath)
+                storePassword signingStorePassword
+                keyAlias signingKeyAlias
+                keyPassword signingKeyPassword
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
             vcsInfo.include = false
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 
