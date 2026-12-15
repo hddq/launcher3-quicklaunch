@@ -1,0 +1,4 @@
+- Migrate to modern libxposed API 102 (`io.github.libxposed:api` from Maven Central)
+- Remove custom `api.xposed.info` Maven repository for F-Droid compatibility
+- Disable APK dependency metadata and VCS info for reproducible builds
+- Clean up legacy Xposed manifest metadata and Gradle flags
