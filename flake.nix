@@ -30,7 +30,6 @@
     {
       devShells.${system}.default = pkgs.mkShell {
         buildInputs = with pkgs; [
-          android-studio
           jdk21
           androidSdk
         ];
