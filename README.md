@@ -15,7 +15,7 @@ This replicates the behavior proposed in [LineageOS Gerrit patch #489879](https:
 2. Install the APK on your device.
 3. Open your LSPosed manager (or Vector manager) and go to the **Modules** tab.
 4. Enable **Launcher3 QuickLaunch**.
-5. The system framework or Launcher3 should be automatically checked in the module scope.
+5. Launcher3 (`com.android.launcher3`) should be automatically checked in the module scope.
 6. **Force stop** the Launcher3 process (or simply reboot your device) to apply the hook.
 7. Open your app drawer, type an app name, and hit Enter!
 
