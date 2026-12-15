@@ -24,11 +24,6 @@ jobs:
           distribution: 'temurin'
           cache: gradle
 
-      - name: Fix gradle.properties for standard CI
-        run: |
-          # Allow standard Gradle to download Android SDK if needed
-          sed -i 's/android.builder.sdkDownload=false/android.builder.sdkDownload=true/g' gradle.properties
-
       - name: Build Release APK
         run: ./gradlew assembleRelease
 
