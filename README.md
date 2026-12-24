@@ -1,14 +1,14 @@
 # Launcher3 QuickLaunch
 
-An Xposed/LSPosed module that lets you press **Enter** in Launcher3's app drawer search to instantly launch the first search result.
+An Xposed module that lets you press **Enter** in Launcher3's app drawer search to instantly launch the first search result.
 
 This replicates the behavior proposed in [LineageOS Gerrit patch #489879](https://review.lineageos.org/c/LineageOS/android_packages_apps_Launcher3/+/489879) without needing to compile a custom ROM.
 
 ## Requirements
 * **Root Access**
-* **LSPosed Framework** 
+* **Xposed Framework** 
   * *Recommended:* [JingMatrix/Vector](https://github.com/JingMatrix/Vector)
-* **Tested on:** Launcher3 on LineageOS 23.2 & 24.0
+* **Tested on:** Launcher3 on LineageOS 22.2, 23.2 & 24.0
 
 ## Installation & Usage
 1. Download the latest `app-release.apk` from the [Releases page](https://github.com/hddq/launcher3-quicklaunch/releases).
